@@ -1,0 +1,135 @@
+version: '3.8'
+
+services:
+  # MongoDB database
+  mongodb:
+    image: mongo:5.0
+    container_name: mongodb
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    expose:
+      - "27017"
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - petstore-network
+    healthcheck:
+      test: echo 'db.runCommand("ping").ok' | mongosh localhost:27017/test --quiet
+      interval: 10s
+      timeout: 10s
+      retries: 5
+
+  # Pet Store 1
+  pet-store1:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: pet-store1
+    restart: unless-stopped
+    ports:
+      - "5001:5001"
+    expose:
+      - "5001"
+    environment:
+      - MONGO_URI=mongodb://mongodb:27017/
+      - DB_NAME=petstore
+      - STORE_ID=1
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    networks:
+      - petstore-network
+    volumes:
+      - pet_store1_images:/app/images
+
+  # Pet Store 2
+  pet-store2:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: pet-store2
+    restart: unless-stopped
+    ports:
+      - "5002:5001"
+    expose:
+      - "5001"
+    environment:
+      - MONGO_URI=mongodb://mongodb:27017/
+      - DB_NAME=petstore
+      - STORE_ID=2
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    networks:
+      - petstore-network
+    volumes:
+      - pet_store2_images:/app/images
+
+  # Pet Order Service 1 (main instance)
+  pet-order1:
+    build:
+      context: .
+      dockerfile: Dockerfile.pet-order
+    container_name: pet-order1
+    restart: unless-stopped
+    ports:
+      - "5003:5003"
+    expose:
+      - "5003"
+    environment:
+      - MONGO_URI=mongodb://mongodb:27017/
+      - PET_STORE_1_URL=http://pet-store1:5001
+      - PET_STORE_2_URL=http://pet-store2:5001
+      - PORT=5003
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    networks:
+      - petstore-network
+
+  # Pet Order Service 2 (for load balancing)
+  pet-order2:
+    build:
+      context: .
+      dockerfile: Dockerfile.pet-order
+    container_name: pet-order2
+    restart: unless-stopped
+    expose:
+      - "5003"
+    environment:
+      - MONGO_URI=mongodb://mongodb:27017/
+      - PET_STORE_1_URL=http://pet-store1:5001
+      - PET_STORE_2_URL=http://pet-store2:5001
+      - PORT=5003
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    networks:
+      - petstore-network
+
+  # NGINX reverse proxy
+  nginx:
+    image: nginx:alpine
+    container_name: nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - pet-store1
+      - pet-store2
+      - pet-order1
+      - pet-order2
+    networks:
+      - petstore-network
+
+volumes:
+  mongodb_data:
+  pet_store1_images:
+  pet_store2_images:
+
+networks:
+  petstore-network:
+    driver: bridge
