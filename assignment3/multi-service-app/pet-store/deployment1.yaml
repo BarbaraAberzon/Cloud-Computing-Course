@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pet-store-1 
+  namespace: k8s-assignment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: pet-store
+      store: "1" 
+  template:
+    metadata:
+      labels:
+        app: pet-store
+        store: "1" 
+    spec:
+      containers:
+        - name: pet-store
+          image: pet-store:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5001 
+          env:
+            - name: STORE_ID
+              value: "1" 
+            - name: MONGO_URI
+              value: "mongodb://mongodb-service:27017/"
+            - name: NINJA_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: ninja-api-secret
+                  key: NINJA_API_KEY
