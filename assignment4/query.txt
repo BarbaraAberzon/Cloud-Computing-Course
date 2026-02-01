@@ -1,0 +1,5 @@
+query: 1,family=Canidae;
+query: 2,type=bulldog;
+purchase: {"purchaser": "John", "pet-type": "Golden Retriever", "store": 1, "pet-name": "Lander", "purchase-id": "P001"};
+query: 1,genus=Felis;
+purchase: {"purchaser": "Jane", "pet-type": "bulldog", "store": 2, "pet-name": "Lazy", "purchase-id": "P002"};

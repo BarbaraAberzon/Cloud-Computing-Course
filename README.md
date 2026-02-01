@@ -227,12 +227,6 @@ Assignment 1          Assignment 2          Assignment 3          Assignment 4
 
 ---
 
-## Quiz Materials
-
-The `quiz/` directory contains practice exams and study materials for course assessments.
-
----
-
 ## License
 
 This repository is for educational purposes as part of the Cloud Computing course at Reichman University.

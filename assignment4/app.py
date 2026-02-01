@@ -22,7 +22,7 @@ pets_collection = db.pets
 
 
 # API configuration
-NINJA_API_KEY = os.getenv("NINJA_API_KEY", "UjA4kHG33oEofOpk4au2sg==Hm3gGGdRuu6njeG5")  # Use env var or fallback
+NINJA_API_KEY = os.getenv("NINJA_API_KEY")
 NINJA_API_URL = "https://api.api-ninjas.com/v1/animals"
 
 # Image storage directory
